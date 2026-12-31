@@ -56,3 +56,11 @@ gitb_[BACKSPACE][BACKSPACE]_add_.
 git_commit_-m_[RSHIFT]'_prompt_8[RSHIFT]'
 git_push
 add_presistent_completed,pending_[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]7_not_applicable_tracting_
+git_add_.
+git_commit_-m_[RSHIFT]'_prompt_9[RSHIFT]'
+git_push
+git_commit_-m[RSHIFT]'[BACKSPACE]_[RSHIFT]'_prompt_10_[RSHIFT]'
+git_push
+git_add.
+git_commits_-,[BACKSPACE]m_[RSHIFT]'_prom[pt_10_[RSHIFT]'
+git_push_[RSHIFT]
