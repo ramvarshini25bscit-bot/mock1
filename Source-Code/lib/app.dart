@@ -72,7 +72,19 @@ class _CheckoraAppState extends State<CheckoraApp> {
                         setState(() => _isAuthenticated = true),
                   )
                 : Scaffold(
-                body: IndexedStack(index: _selectedIndex, children: destinations),
+                body: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      child: IndexedStack(
+                        key: ValueKey(_selectedIndex),
+                        index: _selectedIndex,
+                        children: destinations,
+                      ),
+                    ),
+                  ),
+                ),
                 bottomNavigationBar: NavigationBar(
                   selectedIndex: _selectedIndex,
                   onDestinationSelected: (index) =>
