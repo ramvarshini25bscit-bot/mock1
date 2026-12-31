@@ -10,11 +10,15 @@ class ProfileScreen extends StatefulWidget {
     required this.themeMode,
     required this.onThemeModeChanged,
     required this.onLogout,
+    this.seedColor = AppTheme.seed,
+    this.onSeedColorChanged,
   });
 
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final VoidCallback onLogout;
+  final Color seedColor;
+  final ValueChanged<Color>? onSeedColorChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -172,6 +176,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                       ),
+                      if (widget.onSeedColorChanged != null)
+                        ListTile(
+                          leading: const Icon(Icons.color_lens_outlined),
+                          title: const Text('Color Theme'),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Wrap(
+                              spacing: 8,
+                              children: AppTheme.premiumSeeds.entries.map((e) {
+                                final selected = e.value == widget.seedColor;
+                                return ChoiceChip(
+                                  label: Text(e.key),
+                                  selected: selected,
+                                  selectedColor:
+                                      e.value.withValues(alpha: 0.22),
+                                  onSelected: (_) =>
+                                      widget.onSeedColorChanged!(e.value),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
                       SwitchListTile(
                         secondary: const Icon(Icons.cloud_sync_outlined),
                         title: const Text('Cloud Sync (Firebase)'),
@@ -179,6 +205,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         value: _cloudSyncEnabled,
                         onChanged: (v) => setState(() => _cloudSyncEnabled = v),
                       ),
+                      if (widget.onSeedColorChanged != null)
+                        ListTile(
+                          leading: const Icon(Icons.color_lens_outlined),
+                          title: const Text('Color Theme'),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Wrap(
+                              spacing: 8,
+                              children: AppTheme.premiumSeeds.entries.map((e) {
+                                final selected = e.value == widget.seedColor;
+                                return ChoiceChip(
+                                  label: Text(e.key),
+                                  selected: selected,
+                                  selectedColor:
+                                      e.value.withValues(alpha: 0.22),
+                                  onSelected: (_) =>
+                                      widget.onSeedColorChanged!(e.value),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
                       SwitchListTile(
                         secondary: const Icon(Icons.notifications_active_outlined),
                         title: const Text('Pending Action Reminders'),

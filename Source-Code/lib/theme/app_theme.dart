@@ -6,6 +6,13 @@ abstract final class AppTheme {
   static const urgentAmber = Color(0xFFEF6C00);
   static const monitorGreen = Color(0xFF2E7D32);
 
+  static const Map<String, Color> premiumSeeds = {
+    'Crimson': Color(0xFFD32F2F),
+    'Ocean': Color(0xFF0277BD),
+    'Emerald': Color(0xFF2E7D32),
+    'Royal': Color(0xFF6A1B9A),
+  };
+
   static const _cardShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(20)),
   );
@@ -25,10 +32,10 @@ abstract final class AppTheme {
     ),
   );
 
-  static ThemeData get light => ThemeData(
+  static ThemeData lightFor(Color seedColor) => ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
+          seedColor: seedColor,
           brightness: Brightness.light,
         ),
         scaffoldBackgroundColor: const Color(0xFFFDF7F7),
@@ -44,10 +51,10 @@ abstract final class AppTheme {
         filledButtonTheme: _filledButtonTheme,
       );
 
-  static ThemeData get dark => ThemeData(
+  static ThemeData darkFor(Color seedColor) => ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
+          seedColor: seedColor,
           brightness: Brightness.dark,
         ),
         scaffoldBackgroundColor: const Color(0xFF140E0E),
@@ -62,4 +69,8 @@ abstract final class AppTheme {
         inputDecorationTheme: _inputDecoration,
         filledButtonTheme: _filledButtonTheme,
       );
+
+  static ThemeData get light => lightFor(seed);
+
+  static ThemeData get dark => darkFor(seed);
 }

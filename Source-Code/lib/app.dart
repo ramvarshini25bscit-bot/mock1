@@ -20,6 +20,7 @@ class CheckoraApp extends StatefulWidget {
 
 class _CheckoraAppState extends State<CheckoraApp> {
   ThemeMode _themeMode = ThemeMode.system;
+  Color _seedColor = AppTheme.seed;
   final GlobalKey<HistoryScreenState> _historyKey =
       GlobalKey<HistoryScreenState>();
   int _selectedIndex = 0;
@@ -43,6 +44,8 @@ class _CheckoraAppState extends State<CheckoraApp> {
               builder: (_) => ProfileScreen(
                 themeMode: _themeMode,
                 onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+                seedColor: _seedColor,
+                onSeedColorChanged: (c) => setState(() => _seedColor = c),
                 onLogout: () => setState(() => _isAuthenticated = false),
               ),
             ),
@@ -58,8 +61,8 @@ class _CheckoraAppState extends State<CheckoraApp> {
     return MaterialApp(
       title: 'Checkora',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.lightFor(_seedColor),
+      darkTheme: AppTheme.darkFor(_seedColor),
       themeMode: _themeMode,
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 350),
