@@ -42,3 +42,6 @@ git_add_.
 git_commit_[RSHIFT]-m[RSHIFT]'[BACKSPACE]_[RSHIFT]'_prompt_7[RSHIFT]'
 git_push
 build_yes/no/not_sure_r[BACKSPACE]emergency_assessment_commit
+git_add_.
+f[BACKSPACE]git_push[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]commit_-m[RSHIFT]'prompt[RSHIFT]'[BACKSPACE]8_[RSHIFT]'_
+git_push
