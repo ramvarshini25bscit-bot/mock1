@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/local_database.dart';
 import '../theme/app_theme.dart';
@@ -26,6 +27,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   bool _cloudSyncEnabled = false;
+  bool _reminderEnabled = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
   bool _loading = true;
 
   @override
@@ -176,6 +179,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         value: _cloudSyncEnabled,
                         onChanged: (v) => setState(() => _cloudSyncEnabled = v),
                       ),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.notifications_active_outlined),
+                        title: const Text('Pending Action Reminders'),
+                        subtitle: Text(
+                          _reminderEnabled
+                              ? 'Daily reminder at ${_reminderTime.format(context)}'
+                              : 'Off',
+                        ),
+                        value: _reminderEnabled,
+                        onChanged: (v) async {
+                          setState(() => _reminderEnabled = v);
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool('checkora_reminder_enabled', v);
+                        },
+                      ),
+                      if (_reminderEnabled)
+                        ListTile(
+                          leading: const Icon(Icons.schedule_outlined),
+                          title: const Text('Reminder Time'),
+                          trailing: Text(_reminderTime.format(context)),
+                          onTap: () async {
+                            final picked = await showTimePicker(
+                              context: context,
+                              initialTime: _reminderTime,
+                            );
+                            if (picked != null && mounted) {
+                              setState(() => _reminderTime = picked);
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.setInt(
+                                'checkora_reminder_hour',
+                                picked.hour,
+                              );
+                              await prefs.setInt(
+                                'checkora_reminder_minute',
+                                picked.minute,
+                              );
+                            }
+                          },
+                        ),
                     ],
                   ),
                 ),

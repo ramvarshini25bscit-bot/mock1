@@ -167,6 +167,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          if (pendingCount > 0) ...[
+            Card(
+              color: AppTheme.urgentAmber.withValues(alpha: 0.14),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.notifications_active_outlined,
+                  color: AppTheme.urgentAmber,
+                ),
+                title: Text(
+                  '$pendingCount pending readiness action${pendingCount == 1 ? '' : 's'}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Complete your pending tasks below or schedule a reminder.',
+                ),
+                trailing: TextButton(
+                  onPressed: widget.onOpenProfile,
+                  child: const Text('Schedule'),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -233,6 +258,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          if (pendingCount > 0) ...[
+            Card(
+              color: AppTheme.urgentAmber.withValues(alpha: 0.14),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.notifications_active_outlined,
+                  color: AppTheme.urgentAmber,
+                ),
+                title: Text(
+                  '$pendingCount pending readiness action${pendingCount == 1 ? '' : 's'}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Complete your pending tasks below or schedule a reminder.',
+                ),
+                trailing: TextButton(
+                  onPressed: widget.onOpenProfile,
+                  child: const Text('Schedule'),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Card(
             color: AppTheme.emergencyRed,
             child: Padding(
