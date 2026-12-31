@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/redness_assessment.dart';
 import '../services/assessment_storage.dart';
+import '../services/local_database.dart';
 import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -20,18 +21,32 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final _storage = AssessmentStorage();
+  final _db = LocalDatabase();
   List<RednessAssessment> _recentAssessments = [];
 
   @override
   void initState() {
     super.initState();
-    _loadRecent();
+    _loadData();
   }
 
-  Future<void> _loadRecent() async {
+  Future<void> _loadData() async {
     final items = await _storage.loadAll();
+    final taskProgress = await _db.loadTaskProgress();
     if (!mounted) return;
-    setState(() => _recentAssessments = items.take(3).toList());
+    setState(() {
+      _recentAssessments = items.take(3).toList();
+      for (var i = 0; i < _tasks.length; i++) {
+        final saved = taskProgress[_tasks[i].title];
+        if (saved != null) {
+          _tasks[i] = (
+            title: _tasks[i].title,
+            subtitle: _tasks[i].subtitle,
+            done: saved,
+          );
+        }
+      }
+    });
   }
 
   final List<({String title, String subtitle, bool done})> _tasks = [
@@ -70,6 +85,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         subtitle: current.subtitle,
         done: !current.done,
       );
+    });
+    _db.saveTaskProgress({
+      for (final t in _tasks) t.title: t.done,
     });
   }
 
