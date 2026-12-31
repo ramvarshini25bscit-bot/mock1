@@ -150,6 +150,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Emergency SOS',
+        backgroundColor: AppTheme.emergencyRed,
+        foregroundColor: Colors.white,
+        onPressed: () => _showEmergencyDialog(context),
+        child: const Icon(Icons.emergency),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
