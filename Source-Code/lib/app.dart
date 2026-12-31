@@ -1,49 +1,85 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
+import 'screens/assessment_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class CheckoraApp extends StatefulWidget {
+  const CheckoraApp({super.key});
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<CheckoraApp> createState() => _CheckoraAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
+class _CheckoraAppState extends State<CheckoraApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  final GlobalKey<HistoryScreenState> _historyKey =
+      GlobalKey<HistoryScreenState>();
   int _selectedIndex = 0;
+  bool _showSplash = true;
+
+  void _onAssessmentSaved() {
+    _historyKey.currentState?.reload();
+    setState(() => _selectedIndex = 2);
+  }
 
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
+      DashboardScreen(
+        onStartAssessment: () => setState(() => _selectedIndex = 1),
+        onOpenGuide: () => setState(() => _selectedIndex = 3),
+      ),
+      AssessmentScreen(onSaved: _onAssessmentSaved),
+      HistoryScreen(key: _historyKey),
       const GuideScreen(),
     ];
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'Checkora',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 350),
+        child: _showSplash
+            ? SplashScreen(
+                onFinished: () => setState(() => _showSplash = false),
+              )
+            : Scaffold(
+                body: IndexedStack(index: _selectedIndex, children: destinations),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.fact_check_outlined),
+                      selectedIcon: Icon(Icons.fact_check),
+                      label: 'Check',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.history_outlined),
+                      selectedIcon: Icon(Icons.history),
+                      label: 'History',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.medical_information_outlined),
+                      selectedIcon: Icon(Icons.medical_information),
+                      label: 'Guide',
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }
