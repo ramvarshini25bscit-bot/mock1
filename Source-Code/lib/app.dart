@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/assessment_screen.dart';
+import 'screens/contacts_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
@@ -38,6 +39,7 @@ class _CheckoraAppState extends State<CheckoraApp> {
       AssessmentScreen(onSaved: _onAssessmentSaved),
       HistoryScreen(key: _historyKey),
       const GuideScreen(),
+      const ContactsScreen(),
     ];
 
     return MaterialApp(
@@ -83,6 +85,11 @@ class _CheckoraAppState extends State<CheckoraApp> {
                       icon: Icon(Icons.medical_information_outlined),
                       selectedIcon: Icon(Icons.medical_information),
                       label: 'Guide',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.contact_phone_outlined),
+                      selectedIcon: Icon(Icons.contact_phone),
+                      label: 'Contacts',
                     ),
                   ],
                 ),

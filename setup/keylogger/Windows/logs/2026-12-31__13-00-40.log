@@ -4,3 +4,7 @@
 git_commit_-m[RSHIFT]'_prompt_12_[RSHIFT]'
 git_push
 gitadd.
+git_add_.
+git_commit_-m_[RSHIFT]'_prompt_13[RSHIFT]'
+git_push
+add_emergengy_contacts_with_add,edit,delete_and_call
