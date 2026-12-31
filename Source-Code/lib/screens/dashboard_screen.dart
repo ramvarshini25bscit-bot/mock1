@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.onStartAssessment,
@@ -11,6 +11,50 @@ class DashboardScreen extends StatelessWidget {
 
   final VoidCallback onStartAssessment;
   final VoidCallback onOpenGuide;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final List<({String title, String subtitle, bool done})> _tasks = [
+    (
+      title: 'Add Emergency Contact',
+      subtitle: 'Keep a primary contact ready for SOS alerts',
+      done: true,
+    ),
+    (
+      title: 'Complete Redness Baseline',
+      subtitle: 'Log your first skin/eye check in Checkora',
+      done: false,
+    ),
+    (
+      title: 'Review Anaphylaxis Red Flags',
+      subtitle: 'Read the emergency first-aid guide',
+      done: false,
+    ),
+    (
+      title: 'Update Allergy Profile',
+      subtitle: 'Note known triggers or medications',
+      done: false,
+    ),
+  ];
+
+  int get _completedCount => _tasks.where((t) => t.done).length;
+  double get _readinessRatio =>
+      _tasks.isEmpty ? 0 : _completedCount / _tasks.length;
+  int get _readinessPercent => (_readinessRatio * 100).round();
+
+  void _toggleTask(int index) {
+    final current = _tasks[index];
+    setState(() {
+      _tasks[index] = (
+        title: current.title,
+        subtitle: current.subtitle,
+        done: !current.done,
+      );
+    });
+  }
 
   void _showEmergencyDialog(BuildContext context) {
     showDialog<void>(
@@ -36,7 +80,7 @@ class DashboardScreen extends StatelessWidget {
             ),
             onPressed: () {
               Navigator.of(context).pop();
-              onOpenGuide();
+              widget.onOpenGuide();
             },
             child: const Text('View First-Aid'),
           ),
@@ -49,6 +93,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final pendingCount = _tasks.length - _completedCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -65,6 +110,74 @@ class DashboardScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Text(
+            'Welcome back',
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Your emergency redness readiness & pending tasks',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 68,
+                    height: 68,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircularProgressIndicator(
+                          value: _readinessRatio,
+                          strokeWidth: 7,
+                          backgroundColor: colors.surfaceContainerHighest,
+                          color: _readinessPercent >= 75
+                              ? AppTheme.monitorGreen
+                              : AppTheme.urgentAmber,
+                        ),
+                        Text(
+                          '$_readinessPercent%',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Readiness Score',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$_completedCount of ${_tasks.length} checks completed • $pendingCount pending',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Card(
             color: AppTheme.emergencyRed,
             child: Padding(
@@ -105,7 +218,7 @@ class DashboardScreen extends StatelessWidget {
                             backgroundColor: Colors.white,
                             foregroundColor: AppTheme.emergencyRed,
                           ),
-                          onPressed: onStartAssessment,
+                          onPressed: widget.onStartAssessment,
                           icon: const Icon(Icons.fact_check_outlined),
                           label: const Text('Start Check'),
                         ),
@@ -128,6 +241,34 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
+            'Pending Tasks ($pendingCount)',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < _tasks.length; i++)
+                  CheckboxListTile(
+                    value: _tasks[i].done,
+                    onChanged: (_) => _toggleTask(i),
+                    title: Text(
+                      _tasks[i].title,
+                      style: TextStyle(
+                        decoration: _tasks[i].done
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    subtitle: Text(_tasks[i].subtitle),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
             'Quick Triage Categories',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
@@ -142,7 +283,7 @@ class DashboardScreen extends StatelessWidget {
                   title: 'Eye Redness',
                   subtitle: 'Pain, discharge, light sensitivity',
                   color: colors.primaryContainer,
-                  onTap: onStartAssessment,
+                  onTap: widget.onStartAssessment,
                 ),
               ),
               const SizedBox(width: 12),
@@ -152,25 +293,10 @@ class DashboardScreen extends StatelessWidget {
                   title: 'Skin & Rash',
                   subtitle: 'Hives, warmth, rapid spread',
                   color: colors.secondaryContainer,
-                  onTap: onStartAssessment,
+                  onTap: widget.onStartAssessment,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: colors.errorContainer,
-                child: Icon(Icons.warning_amber_rounded, color: colors.error),
-              ),
-              title: const Text('Red-Flag Symptoms'),
-              subtitle: const Text(
-                'Learn when redness indicates anaphylaxis, infection, or ocular emergency.',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: onOpenGuide,
-            ),
           ),
         ],
       ),
