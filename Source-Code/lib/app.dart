@@ -6,6 +6,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -17,7 +18,7 @@ class CheckoraApp extends StatefulWidget {
 }
 
 class _CheckoraAppState extends State<CheckoraApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.system;
   final GlobalKey<HistoryScreenState> _historyKey =
       GlobalKey<HistoryScreenState>();
   int _selectedIndex = 0;
@@ -35,6 +36,17 @@ class _CheckoraAppState extends State<CheckoraApp> {
       DashboardScreen(
         onStartAssessment: () => setState(() => _selectedIndex = 1),
         onOpenGuide: () => setState(() => _selectedIndex = 3),
+        onOpenProfile: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ProfileScreen(
+                themeMode: _themeMode,
+                onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+                onLogout: () => setState(() => _isAuthenticated = false),
+              ),
+            ),
+          );
+        },
       ),
       AssessmentScreen(onSaved: _onAssessmentSaved),
       HistoryScreen(key: _historyKey),

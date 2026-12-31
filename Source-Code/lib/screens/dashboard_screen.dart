@@ -10,10 +10,12 @@ class DashboardScreen extends StatefulWidget {
     super.key,
     required this.onStartAssessment,
     required this.onOpenGuide,
+    this.onOpenProfile,
   });
 
   final VoidCallback onStartAssessment;
   final VoidCallback onOpenGuide;
+  final VoidCallback? onOpenProfile;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -140,6 +142,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onPressed: () => _showEmergencyDialog(context),
             icon: const Icon(Icons.emergency_outlined),
           ),
+          if (widget.onOpenProfile != null)
+            IconButton(
+              tooltip: 'Profile & Settings',
+              onPressed: widget.onOpenProfile,
+              icon: const Icon(Icons.account_circle_outlined),
+            ),
         ],
       ),
       body: ListView(
