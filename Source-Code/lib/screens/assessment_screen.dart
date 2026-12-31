@@ -63,6 +63,25 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     return combined.toList();
   }
 
+  List<String> _detectMissingActions() {
+    final actions = <String>[];
+    for (final entry in _triageQuestions.entries) {
+      if (entry.value == TriageAnswer.notSure) {
+        actions.add('Verify: ${entry.key}');
+      } else if (entry.value == TriageAnswer.yes) {
+        actions.add('Immediate action required for: ${entry.key}');
+      }
+    }
+    if (_selectedArea == 'Eye' &&
+        !_selectedSymptoms.contains('Light sensitivity')) {
+      actions.add('Check for light sensitivity or blurred vision');
+    }
+    if (_intensity >= 6 && _selectedSymptoms.isEmpty) {
+      actions.add('Record any accompanying symptoms (fever, oozing, warmth)');
+    }
+    return actions;
+  }
+
   Future<void> _saveAssessment() async {
     setState(() => _saving = true);
     final symptoms = _effectiveSymptoms();
@@ -103,6 +122,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       painLevel: _painLevel.round(),
       symptoms: _effectiveSymptoms(),
     );
+    final missingActions = _detectMissingActions();
 
     final (badgeColor, badgeLabel, badgeIcon) = switch (evaluation.level) {
       TriageLevel.emergency => (
@@ -276,6 +296,38 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             }).toList(),
           ),
           const SizedBox(height: 24),
+          if (missingActions.isNotEmpty) ...[
+            Card(
+              color: theme.colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.playlist_add_check_circle_outlined),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Detected Missing Actions (${missingActions.length})',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    for (final action in missingActions)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text('• $action'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           FilledButton.icon(
             onPressed: _saving ? null : _saveAssessment,
             icon: const Icon(Icons.save_outlined),
