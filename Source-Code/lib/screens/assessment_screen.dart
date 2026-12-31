@@ -6,6 +6,8 @@ import '../theme/app_theme.dart';
 
 enum TriageAnswer { yes, no, notSure }
 
+enum ActionPriority { high, medium, low }
+
 class AssessmentScreen extends StatefulWidget {
   const AssessmentScreen({
     super.key,
@@ -44,6 +46,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     'Any breathing or swallowing difficulty?': TriageAnswer.no,
     'Any sudden vision change or severe pain?': TriageAnswer.no,
   };
+  final Set<String> _checkedFollowUps = {};
   bool _saving = false;
 
   List<String> _effectiveSymptoms() {
@@ -63,23 +66,63 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     return combined.toList();
   }
 
-  List<String> _detectMissingActions() {
-    final actions = <String>[];
+  List<({String label, ActionPriority priority})> _detectMissingActions() {
+    final actions = <({String label, ActionPriority priority})>[];
     for (final entry in _triageQuestions.entries) {
-      if (entry.value == TriageAnswer.notSure) {
-        actions.add('Verify: ${entry.key}');
-      } else if (entry.value == TriageAnswer.yes) {
-        actions.add('Immediate action required for: ${entry.key}');
+      if (entry.value == TriageAnswer.yes) {
+        actions.add((
+          label: 'Immediate action required for: ${entry.key}',
+          priority: ActionPriority.high,
+        ));
+      } else if (entry.value == TriageAnswer.notSure) {
+        actions.add((
+          label: 'Verify: ${entry.key}',
+          priority: ActionPriority.medium,
+        ));
       }
     }
     if (_selectedArea == 'Eye' &&
         !_selectedSymptoms.contains('Light sensitivity')) {
-      actions.add('Check for light sensitivity or blurred vision');
+      actions.add((
+        label: 'Check for light sensitivity or blurred vision',
+        priority: ActionPriority.medium,
+      ));
     }
     if (_intensity >= 6 && _selectedSymptoms.isEmpty) {
-      actions.add('Record any accompanying symptoms (fever, oozing, warmth)');
+      actions.add((
+        label: 'Record any accompanying symptoms (fever, oozing, warmth)',
+        priority: ActionPriority.low,
+      ));
     }
     return actions;
+  }
+
+  List<String> _generateFollowUps(TriageLevel level) {
+    final items = <String>[];
+    switch (level) {
+      case TriageLevel.emergency:
+        items.addAll(const [
+          'Call 911 / local emergency services immediately',
+          'Keep airway clear and stay seated or lying down',
+          'Have ID, medication list, and emergency contact ready',
+        ]);
+      case TriageLevel.urgent:
+        items.addAll(const [
+          'Book a same-day urgent care or clinician visit',
+          'Outline redness border with a pen to track spread',
+          'Monitor temperature and pain every 2 hours',
+        ]);
+      case TriageLevel.monitor:
+        items.addAll(const [
+          'Apply a cool, damp compress for 10–15 minutes',
+          'Avoid fragranced products or scratching the area',
+          'Re-check redness intensity in 4–6 hours',
+        ]);
+    }
+    if (_selectedArea == 'Eye') {
+      items.add('Remove contact lenses and rinse with sterile saline');
+    }
+    return items;
   }
 
   Future<void> _saveAssessment() async {
@@ -123,6 +166,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       symptoms: _effectiveSymptoms(),
     );
     final missingActions = _detectMissingActions();
+    final followUps = _generateFollowUps(evaluation.level);
 
     final (badgeColor, badgeLabel, badgeIcon) = switch (evaluation.level) {
       TriageLevel.emergency => (
@@ -319,8 +363,46 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                     const SizedBox(height: 8),
                     for (final action in missingActions)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('• $action'),
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: switch (action.priority) {
+                                  ActionPriority.high => AppTheme.emergencyRed,
+                                  ActionPriority.medium => AppTheme.urgentAmber,
+                                  ActionPriority.low => AppTheme.monitorGreen,
+                                }
+                                    .withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                switch (action.priority) {
+                                  ActionPriority.high => 'HIGH',
+                                  ActionPriority.medium => 'MEDIUM',
+                                  ActionPriority.low => 'LOW',
+                                },
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: switch (action.priority) {
+                                    ActionPriority.high =>
+                                      AppTheme.emergencyRed,
+                                    ActionPriority.medium =>
+                                      AppTheme.urgentAmber,
+                                    ActionPriority.low => AppTheme.monitorGreen,
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(action.label)),
+                          ],
+                        ),
                       ),
                   ],
                 ),
@@ -328,6 +410,53 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ),
             const SizedBox(height: 16),
           ],
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.checklist_rtl_outlined),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Personalized Follow-Up Checklist',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  for (final item in followUps)
+                    CheckboxListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      value: _checkedFollowUps.contains(item),
+                      onChanged: (checked) {
+                        setState(() {
+                          if (checked ?? false) {
+                            _checkedFollowUps.add(item);
+                          } else {
+                            _checkedFollowUps.remove(item);
+                          }
+                        });
+                      },
+                      title: Text(
+                        item,
+                        style: TextStyle(
+                          decoration: _checkedFollowUps.contains(item)
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _saving ? null : _saveAssessment,
             icon: const Icon(Icons.save_outlined),
