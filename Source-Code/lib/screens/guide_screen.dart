@@ -114,6 +114,28 @@ class _GuideScreenState extends State<GuideScreen> {
                     'Rapidly spreading purple/red rash with high fever',
                   ],
                 ),
+                const SizedBox(height: 12),
+                _GuideCard(
+                  icon: Icons.healing_outlined,
+                  color: AppTheme.monitorGreen,
+                  title: 'First-Aid Safety Guide',
+                  points: const [
+                    'Apply a cool, damp compress for 10–15 minutes on mild skin redness',
+                    'Rinse eyes gently with sterile saline; remove contact lenses',
+                    'Do not scratch, pop blisters, or apply unverified ointments',
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _GuideCard(
+                  icon: Icons.directions_run_outlined,
+                  color: AppTheme.urgentAmber,
+                  title: 'Evacuation Safety Guide',
+                  points: const [
+                    'Grab your go-bag (ID, medications, water, flashlight)',
+                    'Shut off gas/electricity if instructed by local authorities',
+                    'Follow marked evacuation routes and avoid flooded roads',
+                  ],
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'Emergency Preparedness Checklist',
