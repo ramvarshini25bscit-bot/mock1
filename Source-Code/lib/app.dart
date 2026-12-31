@@ -9,6 +9,7 @@ import 'screens/login_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/animated_background.dart';
 
 class CheckoraApp extends StatefulWidget {
   const CheckoraApp({super.key});
@@ -72,35 +73,20 @@ class _CheckoraAppState extends State<CheckoraApp> {
                         setState(() => _isAuthenticated = true),
                   )
                 : Scaffold(
-                body: Builder(
-                  builder: (context) {
-                    final isDark =
-                        Theme.of(context).brightness == Brightness.dark;
-                    return DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: isDark
-                              ? const [Color(0xFF1A1010), Color(0xFF100C0C)]
-                              : const [Color(0xFFFFF5F5), Color(0xFFF6ECEC)],
+                body: AnimatedGradientBackground(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        child: IndexedStack(
+                          key: ValueKey(_selectedIndex),
+                          index: _selectedIndex,
+                          children: destinations,
                         ),
                       ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: IndexedStack(
-                              key: ValueKey(_selectedIndex),
-                              index: _selectedIndex,
-                              children: destinations,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
                 bottomNavigationBar: NavigationBar(
                   selectedIndex: _selectedIndex,
