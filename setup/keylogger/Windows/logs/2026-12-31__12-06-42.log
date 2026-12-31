@@ -27,3 +27,11 @@ git_add.
 git_commo[BACKSPACE]it_-m_[RSHIFT]'prompt_7
 [RSHIFT]'[BACKSPACE]git_commit_[RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][BACKSPACE]-m_[BACKSPACE][BACKSPACE][BACKSPACE]_-m_[RSHIFT]'_7[RSHIFT]'
 git_push
+git_add._
+git_add_.
+git_commit_-m_[RSHIFT]'_prompt_7[RSHIFT]'
+git_push
+git_add_.
+git_commit_[RSHIFT][BACKSPACE]-m_[RSHIFT]'_prompt_8[BACKSPACE]7_[RSHIFT]'
+git_push
+add_fir,medu[BACKSPACE]ical,flood,earthquake,accident_ana[BACKSPACE]f[BACKSPACE]d__evacution_categories_commit

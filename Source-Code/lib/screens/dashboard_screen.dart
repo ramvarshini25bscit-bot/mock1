@@ -269,32 +269,61 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Quick Triage Categories',
+            'Emergency Categories',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.35,
             children: [
-              Expanded(
-                child: _QuickCategoryCard(
-                  icon: Icons.visibility_outlined,
-                  title: 'Eye Redness',
-                  subtitle: 'Pain, discharge, light sensitivity',
-                  color: colors.primaryContainer,
-                  onTap: widget.onStartAssessment,
-                ),
+              _QuickCategoryCard(
+                icon: Icons.local_fire_department_outlined,
+                title: 'Fire',
+                subtitle: 'Smoke, burns, exit routes',
+                color: colors.errorContainer,
+                onTap: widget.onStartAssessment,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _QuickCategoryCard(
-                  icon: Icons.healing_outlined,
-                  title: 'Skin & Rash',
-                  subtitle: 'Hives, warmth, rapid spread',
-                  color: colors.secondaryContainer,
-                  onTap: widget.onStartAssessment,
-                ),
+              _QuickCategoryCard(
+                icon: Icons.medical_services_outlined,
+                title: 'Medical',
+                subtitle: 'Redness, allergy, injury',
+                color: colors.primaryContainer,
+                onTap: widget.onStartAssessment,
+              ),
+              _QuickCategoryCard(
+                icon: Icons.flood_outlined,
+                title: 'Flood',
+                subtitle: 'Water rise, power shutoff',
+                color: colors.secondaryContainer,
+                onTap: widget.onOpenGuide,
+              ),
+              _QuickCategoryCard(
+                icon: Icons.landscape_outlined,
+                title: 'Earthquake',
+                subtitle: 'Drop, cover, hold on',
+                color: colors.tertiaryContainer,
+                onTap: widget.onOpenGuide,
+              ),
+              _QuickCategoryCard(
+                icon: Icons.car_crash_outlined,
+                title: 'Accident',
+                subtitle: 'Trauma, bleeding, 911',
+                color: colors.errorContainer,
+                onTap: widget.onStartAssessment,
+              ),
+              _QuickCategoryCard(
+                icon: Icons.directions_run_outlined,
+                title: 'Evacuation',
+                subtitle: 'Go-bag, shelter, routes',
+                color: colors.primaryContainer,
+                onTap: widget.onOpenGuide,
               ),
             ],
           ),
