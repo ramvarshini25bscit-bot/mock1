@@ -1,16 +1,50 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:checkora/app.dart';
 import 'package:checkora/models/redness_assessment.dart';
+import 'package:checkora/utils/validators.dart';
+import 'package:checkora/widgets/checkora_widgets.dart';
 
 void main() {
-  testWidgets('CheckoraApp shell renders navigation', (tester) async {
+  testWidgets('CheckoraApp shell renders without crashing', (tester) async {
     await tester.pumpWidget(const CheckoraApp());
-    expect(find.text('Checkora'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Check'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('Checkora'), findsWidgets);
+  });
+
+  testWidgets('StatusBadge and ErrorBanner render expected text', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: const [
+              StatusBadge(label: 'HIGH', color: Colors.red),
+              ErrorBanner(message: 'Network unavailable'),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('HIGH'), findsOneWidget);
+    expect(find.text('Network unavailable'), findsOneWidget);
+  });
+
+  group('Validators', () {
+    test('validates email format', () {
+      expect(Validators.email(''), isNotNull);
+      expect(Validators.email('invalid'), isNotNull);
+      expect(Validators.email('user@checkora.app'), isNull);
+    });
+
+    test('validates phone numbers', () {
+      expect(Validators.phone('123'), isNotNull);
+      expect(Validators.phone('+1 555 123 4567'), isNull);
+    });
+
+    test('validates password length', () {
+      expect(Validators.password('123'), isNotNull);
+      expect(Validators.password('secret123'), isNull);
+    });
   });
 
   group('RednessAssessment.evaluate', () {

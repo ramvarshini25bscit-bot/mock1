@@ -38,3 +38,7 @@ git_add_.
 git_commit_-m_[RSHIFT]'prompt_21_[RSHIFT]'
 git_push
 add_navif[BACKSPACE]gation_'reusable_widgets,validation_and_erri[BACKSPACE]or_hanling
+git_add_.
+git_commit_-m_[RSHIFT]'prompt_22[RSHIFT]'
+git_push_
+add_unit/wight[BACKSPACE][BACKSPACE][BACKSPACE]dget_tests,verify_compatibility_and_generate_realease_apk
