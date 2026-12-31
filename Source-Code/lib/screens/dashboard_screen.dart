@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/redness_assessment.dart';
+import '../services/assessment_storage.dart';
 import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -17,6 +19,21 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  final _storage = AssessmentStorage();
+  List<RednessAssessment> _recentAssessments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecent();
+  }
+
+  Future<void> _loadRecent() async {
+    final items = await _storage.loadAll();
+    if (!mounted) return;
+    setState(() => _recentAssessments = items.take(3).toList());
+  }
+
   final List<({String title, String subtitle, bool done})> _tasks = [
     (
       title: 'Add Emergency Contact',
@@ -170,6 +187,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             color: colors.onSurfaceVariant,
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: _readinessRatio,
+                            minHeight: 7,
+                            backgroundColor: colors.surfaceContainerHighest,
+                            color: _readinessPercent >= 75
+                                ? AppTheme.monitorGreen
+                                : AppTheme.urgentAmber,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -267,6 +296,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          Text(
+            'Recent Assessment History',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (_recentAssessments.isEmpty)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.history_outlined),
+                title: const Text('No assessments recorded yet'),
+                subtitle: const Text('Tap Start Check to log your first check.'),
+                onTap: widget.onStartAssessment,
+              ),
+            )
+          else
+            Card(
+              child: Column(
+                children: [
+                  for (final item in _recentAssessments)
+                    ListTile(
+                      leading: Icon(
+                        Icons.circle,
+                        size: 14,
+                        color: switch (item.triageLevel) {
+                          TriageLevel.emergency => AppTheme.emergencyRed,
+                          TriageLevel.urgent => AppTheme.urgentAmber,
+                          TriageLevel.monitor => AppTheme.monitorGreen,
+                        },
+                      ),
+                      title: Text('${item.area} • ${item.triageLevel.name.toUpperCase()}'),
+                      subtitle: Text(
+                        'Intensity ${item.intensity}/10 • Pain ${item.painLevel}/10',
+                      ),
+                    ),
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
           Text(
             'Emergency Categories',
