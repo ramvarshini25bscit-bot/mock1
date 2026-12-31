@@ -33,3 +33,6 @@ git_add_.
 git_commit_-m_[RSHIFT]'_prompt_31[RSHIFT]'
 git_push
 add_floating_emergency_icon
+git_add_.
+git_commit_-m_[RSHIFT]'prompt_31[RSHIFT]'
+git_push
