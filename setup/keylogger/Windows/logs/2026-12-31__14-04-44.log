@@ -36,3 +36,7 @@ add_floating_emergency_icon
 git_add_.
 git_commit_-m_[RSHIFT]'prompt_31[RSHIFT]'
 git_push
+gg[BACKSPACE]it_add_.
+git_commit_-m_[RSHIFT]'_prompt_32[RSHIFT]'
+git_push
+create_smooth_screen_transition_

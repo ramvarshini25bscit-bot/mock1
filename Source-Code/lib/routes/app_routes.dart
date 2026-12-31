@@ -10,7 +10,27 @@ abstract final class AppRoutes {
 
   static Future<T?> push<T>(BuildContext context, Widget screen) {
     return Navigator.of(context).push<T>(
-      MaterialPageRoute<T>(builder: (_) => screen),
+      PageRouteBuilder<T>(
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (_, _, _) => screen,
+        transitionsBuilder: (_, animation, _, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.05, 0),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
     );
   }
 }
