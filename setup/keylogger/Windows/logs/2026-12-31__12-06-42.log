@@ -8,4 +8,7 @@ git_ci[BACKSPACE]ommit_-m_[RSHIFT]'prompt1[RSHIFT]'
 git_push
 git_remote_-v
 git_remote_set-url_origin_[LCONTROL]v
-[UP][UP][UP][UP]
+[UP][UP][UP][UP][UP]
+[DOWN]
+[DOWN]
+craete_validatu[BACKSPACE]ion_login_with_email_password_and_forgot_passsword_commit

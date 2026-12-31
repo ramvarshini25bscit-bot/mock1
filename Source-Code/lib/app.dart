@@ -4,6 +4,7 @@ import 'screens/assessment_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -20,6 +21,7 @@ class _CheckoraAppState extends State<CheckoraApp> {
       GlobalKey<HistoryScreenState>();
   int _selectedIndex = 0;
   bool _showSplash = true;
+  bool _isAuthenticated = false;
 
   void _onAssessmentSaved() {
     _historyKey.currentState?.reload();
@@ -50,7 +52,12 @@ class _CheckoraAppState extends State<CheckoraApp> {
             ? SplashScreen(
                 onFinished: () => setState(() => _showSplash = false),
               )
-            : Scaffold(
+            : !_isAuthenticated
+                ? LoginScreen(
+                    onAuthenticated: () =>
+                        setState(() => _isAuthenticated = true),
+                  )
+                : Scaffold(
                 body: IndexedStack(index: _selectedIndex, children: destinations),
                 bottomNavigationBar: NavigationBar(
                   selectedIndex: _selectedIndex,
