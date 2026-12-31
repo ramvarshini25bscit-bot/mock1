@@ -38,3 +38,7 @@ add_fir,medu[BACKSPACE]ical,flood,earthquake,accident_ana[BACKSPACE]f[BACKSPACE]
 git_add_.
 git_commit_-m[RSHIFT]'prompt_7[RSHIFT]'
 push[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]git_push
+git_add_.
+git_commit_[RSHIFT]-m[RSHIFT]'[BACKSPACE]_[RSHIFT]'_prompt_7[RSHIFT]'
+git_push
+build_yes/no/not_sure_r[BACKSPACE]emergency_assessment_commit

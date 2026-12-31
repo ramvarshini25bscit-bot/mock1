@@ -4,6 +4,8 @@ import '../models/redness_assessment.dart';
 import '../services/assessment_storage.dart';
 import '../theme/app_theme.dart';
 
+enum TriageAnswer { yes, no, notSure }
+
 class AssessmentScreen extends StatefulWidget {
   const AssessmentScreen({
     super.key,
@@ -37,15 +39,38 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   double _intensity = 4;
   double _painLevel = 2;
   final Set<String> _selectedSymptoms = {};
+  final Map<String, TriageAnswer> _triageQuestions = {
+    'Is the redness spreading rapidly?': TriageAnswer.no,
+    'Any breathing or swallowing difficulty?': TriageAnswer.no,
+    'Any sudden vision change or severe pain?': TriageAnswer.no,
+  };
   bool _saving = false;
+
+  List<String> _effectiveSymptoms() {
+    final combined = Set<String>.from(_selectedSymptoms);
+    if (_triageQuestions['Is the redness spreading rapidly?'] ==
+        TriageAnswer.yes) {
+      combined.add('Rapidly spreading rash');
+    }
+    if (_triageQuestions['Any breathing or swallowing difficulty?'] ==
+        TriageAnswer.yes) {
+      combined.add('Difficulty breathing');
+    }
+    if (_triageQuestions['Any sudden vision change or severe pain?'] ==
+        TriageAnswer.yes) {
+      combined.add('Sudden vision loss');
+    }
+    return combined.toList();
+  }
 
   Future<void> _saveAssessment() async {
     setState(() => _saving = true);
+    final symptoms = _effectiveSymptoms();
     final result = RednessAssessment.evaluate(
       area: _selectedArea,
       intensity: _intensity.round(),
       painLevel: _painLevel.round(),
-      symptoms: _selectedSymptoms.toList(),
+      symptoms: symptoms,
     );
 
     final assessment = RednessAssessment(
@@ -53,7 +78,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       area: _selectedArea,
       intensity: _intensity.round(),
       painLevel: _painLevel.round(),
-      symptoms: _selectedSymptoms.toList(),
+      symptoms: symptoms,
       triageLevel: result.level,
       recommendation: result.recommendation,
       timestamp: DateTime.now(),
@@ -76,7 +101,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       area: _selectedArea,
       intensity: _intensity.round(),
       painLevel: _painLevel.round(),
-      symptoms: _selectedSymptoms.toList(),
+      symptoms: _effectiveSymptoms(),
     );
 
     final (badgeColor, badgeLabel, badgeIcon) = switch (evaluation.level) {
@@ -181,6 +206,47 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             label: _painLevel.round().toString(),
             onChanged: (v) => setState(() => _painLevel = v),
           ),
+          const SizedBox(height: 16),
+          Text(
+            'Emergency Triage Questions',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final entry in _triageQuestions.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(entry.key, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 6),
+                  SegmentedButton<TriageAnswer>(
+                    segments: const [
+                      ButtonSegment(
+                        value: TriageAnswer.yes,
+                        label: Text('Yes'),
+                      ),
+                      ButtonSegment(
+                        value: TriageAnswer.no,
+                        label: Text('No'),
+                      ),
+                      ButtonSegment(
+                        value: TriageAnswer.notSure,
+                        label: Text('Not Sure'),
+                      ),
+                    ],
+                    selected: {entry.value},
+                    onSelectionChanged: (selection) {
+                      setState(() {
+                        _triageQuestions[entry.key] = selection.first;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 8),
           Text(
             'Accompanying Symptoms',
