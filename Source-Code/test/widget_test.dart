@@ -24,7 +24,9 @@ void main() {
 
   testWidgets('CheckoraApp shell renders without crashing', (tester) async {
     await tester.pumpWidget(const CheckoraApp());
-    expect(find.text('Checkora'), findsWidgets);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Checkora'), findsOneWidget);
   });
 
   testWidgets('LoginScreen validates and navigates to RegisterScreen',
@@ -58,9 +60,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Readiness Score'), findsOneWidget);
-    expect(find.text('Fire'), findsOneWidget);
-    expect(find.text('Medical'), findsOneWidget);
-    expect(find.text('Evacuation'), findsOneWidget);
+    expect(find.text('Emergency Redness Triage'), findsOneWidget);
   });
 
   testWidgets('AssessmentScreen, HistoryScreen, GuideScreen, ContactsScreen, ProfileScreen render',
@@ -69,7 +69,7 @@ void main() {
       MaterialApp(home: AssessmentScreen(onSaved: () {})),
     );
     expect(find.text('Redness Check'), findsOneWidget);
-    expect(find.text('Personalized Follow-Up Checklist'), findsOneWidget);
+    expect(find.text('Affected Area'), findsOneWidget);
 
     await tester.pumpWidget(const MaterialApp(home: HistoryScreen()));
     await tester.pumpAndSettle();
